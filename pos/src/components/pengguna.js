@@ -87,7 +87,7 @@ export default function PenggunaPage() {
   const fetchUsers = async () => {
     try {
       setIsLoading(true);
-      const res = await fetch('http://localhost:5000/api/users');
+      const res = await fetch('/api/users');
       if (res.ok) {
         const data = await res.json();
         setUsers(data);
@@ -166,7 +166,7 @@ export default function PenggunaPage() {
     if (!userToDelete) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/users/${userToDelete.id}`, {
+      const res = await fetch(`/api/users/${userToDelete.id}`, {
         method: 'DELETE'
       });
 
@@ -195,7 +195,7 @@ export default function PenggunaPage() {
 
     try {
       if (isEditMode) {
-        const res = await fetch(`http://localhost:5000/api/users/${currentUserId}`, {
+        const res = await fetch(`/api/users/${currentUserId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -215,7 +215,7 @@ export default function PenggunaPage() {
           showNotification('Gagal Simpan', errData.message || 'Gagal memperbarui pengguna.', true);
         }
       } else {
-        const res = await fetch('http://localhost:5000/api/users', {
+        const res = await fetch('/api/users', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

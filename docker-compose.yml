@@ -1,0 +1,33 @@
+services:
+  app:
+    build: .
+    image: pos-toko:latest
+    container_name: pos-toko
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    depends_on:
+      - backend
+    networks:
+      - proxy-net
+      - internal
+
+  backend:
+    build: ./backend
+    image: pos-toko-backend:latest
+    container_name: pos-toko-backend
+    restart: unless-stopped
+    expose:
+      - "5000"
+    env_file:
+      - .env
+    networks:
+      - internal
+
+networks:
+  proxy-net:
+    external: true
+  internal:
+    driver: bridge

@@ -31,7 +31,7 @@ export default function PengaturanPage() {
   const fetchSettings = async () => {
     try {
       setIsLoading(true);
-      const res = await fetch('http://localhost:5000/api/settings');
+      const res = await fetch('/api/settings');
       if (res.ok) {
         const responseData = await res.json();
         const data = responseData.data || responseData;
@@ -61,7 +61,7 @@ export default function PengaturanPage() {
     }
     e.preventDefault();
     try {
-      const res = await fetch('http://localhost:5000/api/settings', {
+      const res = await fetch('/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -87,7 +87,7 @@ export default function PengaturanPage() {
   const handleTaxSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch('http://localhost:5000/api/settings', {
+      const res = await fetch('/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

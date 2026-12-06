@@ -84,7 +84,7 @@ export default function RiwayatTransaksi({ transactions = [], onNavigateTerminal
   const fetchTransactions = async () => {
     try {
       setIsLoading(true);
-      const res = await fetch('http://localhost:5000/api/transactions');
+      const res = await fetch('/api/transactions');
       if (res.ok) {
         const data = await res.json();
         setDbTransactions(data);

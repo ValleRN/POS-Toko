@@ -51,7 +51,7 @@ export default function ProductInventoryPage() {
   // Fetch Persentase Pajak dari Backend API Settings
   const fetchTaxSettings = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/settings');
+      const res = await fetch('/api/settings');
       if (res.ok) {
         const responseData = await res.json();
         const data = responseData.data || responseData;
@@ -68,7 +68,7 @@ export default function ProductInventoryPage() {
   const fetchProducts = async () => {
     try {
       setIsLoading(true);
-      const res = await fetch('http://localhost:5000/api/products');
+      const res = await fetch('/api/products');
       if (!res.ok) throw new Error('Gagal memuat');
       const data = await res.json();
       setProducts(data);
@@ -243,7 +243,7 @@ export default function ProductInventoryPage() {
     };
 
     try {
-      const res = await fetch('http://localhost:5000/api/products', {
+      const res = await fetch('/api/products', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Gagal menyimpan produk');
@@ -259,7 +259,7 @@ export default function ProductInventoryPage() {
     e.preventDefault();
     const payload = { ...editProductData, updatedBy: currentUser.name };
     try {
-      const res = await fetch(`http://localhost:5000/api/products/${editProductData.id}`, {
+      const res = await fetch(`/api/products/${editProductData.id}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Gagal memperbarui');
@@ -274,7 +274,7 @@ export default function ProductInventoryPage() {
   const handleConfirmDelete = async () => {
     if (!productToDelete) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/products/${productToDelete.id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/products/${productToDelete.id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Gagal menghapus');
       setProducts(products.filter(p => p.id !== productToDelete.id));
       setIsDeleteModalOpen(false);
@@ -287,7 +287,7 @@ export default function ProductInventoryPage() {
   const handleConfirmStock = async () => {
     const newStockVal = stockModalData.currentStock + Number(addedStockQty);
     try {
-      const res = await fetch(`http://localhost:5000/api/products/${stockModalData.id}`, {
+      const res = await fetch(`/api/products/${stockModalData.id}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stock: newStockVal, updatedBy: currentUser.name })
       });
       if (!res.ok) throw new Error('Gagal update stok');

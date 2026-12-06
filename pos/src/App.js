@@ -39,7 +39,7 @@ function App() {
   const handleLogout = useCallback(async (targetUser = user) => {
     if (targetUser?.id) {
       try {
-        await fetch('http://localhost:5000/api/logout', {
+        await fetch('/api/logout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ userId: targetUser.id })
@@ -137,7 +137,7 @@ function App() {
       }
 
       try {
-        await fetch('http://localhost:5000/api/users/ping', {
+        await fetch('/api/users/ping', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ userId: user.id })

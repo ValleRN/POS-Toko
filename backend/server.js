@@ -399,7 +399,17 @@ app.get('/api/transactions', async (req, res) => {
 });
 
 // ==========================================
-// 6. SERVER RUNNER
+// 6. HEALTH CHECK & SERVER RUNNER
 // ==========================================
+app.get('/api/health', async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: 'ok', db: 'connected' });
+  } catch (error) {
+    console.error('Healthcheck DB error:', error);
+    res.status(500).json({ status: 'error', db: 'disconnected', message: error.message });
+  }
+});
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server backend berjalan di http://localhost:${PORT}`));

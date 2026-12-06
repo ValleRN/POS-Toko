@@ -1,0 +1,4 @@
+# Contoh konfigurasi Caddy (pastikan container Caddy terhubung ke network "proxy-net")
+pos.domainanda.com {
+    reverse_proxy pos-toko:80
+}

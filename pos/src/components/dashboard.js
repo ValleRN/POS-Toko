@@ -19,8 +19,8 @@ const Dashboard = ({ onNavigate }) => {
     try {
       setIsLoading(true);
       const [resProd, resTrx] = await Promise.all([
-        fetch('http://localhost:5000/api/products'),
-        fetch('http://localhost:5000/api/transactions')
+        fetch('/api/products'),
+        fetch('/api/transactions')
       ]);
 
       if (resProd.ok) {
@@ -151,7 +151,7 @@ const Dashboard = ({ onNavigate }) => {
 
     const updatedStock = Number(product.stock) + Number(addQty);
     try {
-      const res = await fetch(`http://localhost:5000/api/products/${product.id}`, {
+      const res = await fetch(`/api/products/${product.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

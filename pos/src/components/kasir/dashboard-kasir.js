@@ -65,7 +65,7 @@ export default function DashboardKasir({ onLogout, onNavigateRiwayat }) {
   // FETCH PENGATURAN TOKO (PAJAK & METODE PEMBAYARAN) DARI BACKEND
   const fetchSettings = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/settings');
+      const res = await fetch('/api/settings');
       if (res.ok) {
         const responseData = await res.json();
         const data = responseData.data || responseData;
@@ -98,7 +98,7 @@ export default function DashboardKasir({ onLogout, onNavigateRiwayat }) {
   const fetchProducts = async () => {
     try {
       setIsLoading(true);
-      const res = await fetch('http://localhost:5000/api/products');
+      const res = await fetch('/api/products');
       if (res.ok) {
         const data = await res.json();
         setProducts(data);
@@ -272,7 +272,7 @@ export default function DashboardKasir({ onLogout, onNavigateRiwayat }) {
     };
 
     try {
-      const response = await fetch('http://localhost:5000/api/transactions', {
+      const response = await fetch('/api/transactions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(transactionPayload)

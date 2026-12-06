@@ -36,9 +36,9 @@ export default function LaporanPage() {
     try {
       setIsLoading(true);
       const [resProd, resTrx, resSettings] = await Promise.all([
-        fetch('http://localhost:5000/api/products'),
-        fetch('http://localhost:5000/api/transactions'),
-        fetch('http://localhost:5000/api/settings').catch(() => null)
+        fetch('/api/products'),
+        fetch('/api/transactions'),
+        fetch('/api/settings').catch(() => null)
       ]);
 
       if (resProd && resProd.ok) {

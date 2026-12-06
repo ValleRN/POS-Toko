@@ -1,5 +1,6 @@
 {
   "homepage": "https://ValleRN.github.io/POS-Toko",
+  "proxy": "http://localhost:5000",
   "name": "pos",
   "version": "0.1.0",
   "private": true,
