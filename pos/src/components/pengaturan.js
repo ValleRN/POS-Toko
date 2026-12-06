@@ -55,6 +55,10 @@ export default function PengaturanPage() {
 
   // Submit Perubahan Metode Pembayaran
   const handlePaymentSubmit = async (e) => {
+    if (!paymentMethods.cash && !paymentMethods.qris) {
+      showToast('Minimal satu metode pembayaran (Tunai atau QRIS) harus aktif!', true);
+      return;
+    }
     e.preventDefault();
     try {
       const res = await fetch('http://localhost:5000/api/settings', {

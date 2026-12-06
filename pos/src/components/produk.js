@@ -33,6 +33,9 @@ export default function ProductInventoryPage() {
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // State Persentase Pajak Dinamis dari Pengaturan Toko (Default 5%)
+  const [taxRate, setTaxRate] = useState(5);
+
   // Filter & Search State
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -44,6 +47,22 @@ export default function ProductInventoryPage() {
 
   // User logged in info
   const currentUser = JSON.parse(localStorage.getItem('groseria_user')) || { name: 'Admin Groseria' };
+
+  // Fetch Persentase Pajak dari Backend API Settings
+  const fetchTaxSettings = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/settings');
+      if (res.ok) {
+        const responseData = await res.json();
+        const data = responseData.data || responseData;
+        if (data.tax_percentage !== undefined && data.tax_percentage !== null) {
+          setTaxRate(Number(data.tax_percentage));
+        }
+      }
+    } catch (error) {
+      console.error("Gagal load pengaturan pajak:", error);
+    }
+  };
 
   // Fetch Data Produk dari Backend API
   const fetchProducts = async () => {
@@ -62,6 +81,7 @@ export default function ProductInventoryPage() {
   };
 
   useEffect(() => {
+    fetchTaxSettings();
     fetchProducts();
   }, []);
 
@@ -146,7 +166,8 @@ export default function ProductInventoryPage() {
     setTimeout(() => setToast({ show: false, title: '', message: '', isError: false }), 3500);
   };
 
-  const calculateCashierPrice = (nett) => Math.round(Number(nett || 0) * 1.05);
+  // Kalkulasi Harga Kasir Dinamis sesuai persentase pajak dari Pengaturan
+  const calculateCashierPrice = (nett) => Math.round(Number(nett || 0) * (1 + taxRate / 100));
 
   // Handler Export Excel (CSV)
   const handleExportExcel = () => {
@@ -155,7 +176,7 @@ export default function ProductInventoryPage() {
       return;
     }
 
-    const headers = ['No', 'Kode Produk', 'Nama Produk', 'SKU', 'Kategori', 'Harga Modal (Rp)', 'Harga Jual Nett (Rp)', 'Harga Kasir (+5%) (Rp)', 'Stok', 'Satuan', 'Status', 'Terakhir Diperbarui'];
+    const headers = ['No', 'Kode Produk', 'Nama Produk', 'SKU', 'Kategori', 'Harga Modal (Rp)', 'Harga Jual Nett (Rp)', `Harga Kasir (+${taxRate}%) (Rp)`, 'Stok', 'Satuan', 'Status', 'Terakhir Diperbarui'];
     
     const rows = products.map((p, idx) => {
       let statusStr = 'Aman';
@@ -295,7 +316,7 @@ export default function ProductInventoryPage() {
           <div className="flex items-center gap-3">
             <div className="w-1.5 h-7 bg-primary rounded-full"></div>
             <h1 className="font-headline-md text-headline-md text-on-surface tracking-tight">
-              Daftar Produk &amp; Stok Toko
+              Daftar Produk & Stok Toko
             </h1>
           </div>
           
@@ -320,7 +341,7 @@ export default function ProductInventoryPage() {
         </div>
 
         <p className="font-body-md text-body-md text-on-surface-variant -mt-4">
-          Kelola informasi katalog, sinkronisasi margin pajak kasir, dan penyesuaian inventaris realtime.
+          Kelola informasi katalog, sinkronisasi margin pajak kasir ({taxRate}%), dan penyesuaian inventaris realtime.
         </p>
 
         {/* DAFTAR PRODUK (LIST & KPI CARDS) */}
@@ -479,7 +500,7 @@ export default function ProductInventoryPage() {
                     <th className="py-3 px-4">Kategori</th>
                     <th className="py-3 px-4 text-right">Modal</th>
                     <th className="py-3 px-4 text-right">Jual (Nett)</th>
-                    <th className="py-3 px-4 text-right">Kasir (+5%)</th>
+                    <th className="py-3 px-4 text-right">Kasir (+{taxRate}%)</th>
                     <th className="py-3 px-4 text-center">Stok</th>
                     <th className="py-3 px-4 text-center">Status</th>
                     <th className="py-3 px-4">Terakhir Diperbarui</th>
@@ -701,7 +722,7 @@ export default function ProductInventoryPage() {
               <div className="p-4 bg-surface-container-low rounded-xl border border-slate-200 flex flex-col gap-3">
                 <div className="font-title-sm text-title-sm text-on-surface flex items-center gap-1.5 pb-2 border-b border-slate-200">
                   <span className="material-symbols-outlined text-primary text-[20px]">payments</span>
-                  <span>Harga &amp; Kalkulasi Kasir (+5%)</span>
+                  <span>Harga & Kalkulasi Kasir (+{taxRate}%)</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -737,7 +758,7 @@ export default function ProductInventoryPage() {
                 </div>
 
                 <div className="p-3 bg-white rounded-lg flex items-center justify-between border border-slate-200">
-                  <span className="text-label-sm text-on-surface-variant">Harga Kasir Otomatis (+PPN):</span>
+                  <span className="text-label-sm text-on-surface-variant">Harga Kasir Otomatis (+PPN {taxRate}%):</span>
                   <span className="font-title-sm text-title-sm font-semibold text-primary">
                     Rp {calculateCashierPrice(newNettPrice).toLocaleString('id-ID')}
                   </span>
@@ -769,7 +790,7 @@ export default function ProductInventoryPage() {
                   className="h-10 px-6 rounded-lg bg-primary text-on-primary hover:opacity-90 font-label-lg text-label-lg shadow-sm transition-colors inline-flex items-center gap-2 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[20px]">save</span>
-                  <span>Simpan &amp; Tambahkan</span>
+                  <span>Simpan & Tambahkan</span>
                 </button>
               </div>
             </form>
@@ -819,6 +840,13 @@ export default function ProductInventoryPage() {
                   <label className="font-label-md text-label-md text-on-surface font-medium">Harga Jual</label>
                   <input value={editProductData.nettPrice} onChange={(e) => setEditProductData({ ...editProductData, nettPrice: Number(e.target.value) })} className="w-full h-10 px-3 rounded-lg bg-surface-container-lowest font-title-sm text-title-sm text-on-surface outline-none border border-slate-200" type="number" />
                 </div>
+              </div>
+
+              <div className="p-3 bg-surface-container-low rounded-lg flex items-center justify-between border border-slate-200">
+                <span className="text-label-sm text-on-surface-variant">Estimasi Harga Kasir (+PPN {taxRate}%):</span>
+                <span className="font-title-sm text-title-sm font-semibold text-primary">
+                  Rp {calculateCashierPrice(editProductData.nettPrice).toLocaleString('id-ID')}
+                </span>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">

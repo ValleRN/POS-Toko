@@ -62,27 +62,32 @@ export default function DashboardKasir({ onLogout, onNavigateRiwayat }) {
     }, 450);
   };
 
-  // FETCH PENGATURAN TOKO (PAJAK) DARI BACKEND
+  // FETCH PENGATURAN TOKO (PAJAK & METODE PEMBAYARAN) DARI BACKEND
   const fetchSettings = async () => {
     try {
       const res = await fetch('http://localhost:5000/api/settings');
       if (res.ok) {
-        const data = await res.json();
+        const responseData = await res.json();
+        const data = responseData.data || responseData;
         
-        // Persentase Pajak Dinamis
-        const taxVal = Number(data.tax_percentage !== undefined ? data.tax_percentage : 5);
+        // 1. Persentase Pajak Dinamis
+        const taxVal = Number(data.tax_percentage !== undefined && data.tax_percentage !== null ? data.tax_percentage : 5);
         setTaxPercentage(taxVal);
         setTaxRate(taxVal / 100);
 
-        // Metode Pembayaran HANYA Tunai & QRIS
+        // 2. Metode Pembayaran HANYA Tunai & QRIS (mendukung boolean maupun string dari DB)
+        const isCashEnabled = data.payment_cash !== false && data.payment_cash !== 'false' && data.payment_cash !== 0;
+        const isQrisEnabled = data.payment_qris !== false && data.payment_qris !== 'false' && data.payment_qris !== 0;
+
         const methods = [];
-        if (data.payment_cash !== false) methods.push('Tunai');
-        if (data.payment_qris !== false) methods.push('QRIS');
+        if (isCashEnabled) methods.push('Tunai');
+        if (isQrisEnabled) methods.push('QRIS');
         
-        if (methods.length === 0) methods.push('Tunai', 'QRIS');
+        // Fallback jika keduanya sempat tersimpan false
+        if (methods.length === 0) methods.push('Tunai');
 
         setActivePaymentMethods(methods);
-        setPaymentMethod(methods[0]);
+        setPaymentMethod((prev) => (methods.includes(prev) ? prev : methods[0]));
       }
     } catch (err) {
       console.error('Gagal mengambil pengaturan toko:', err);
@@ -118,6 +123,16 @@ export default function DashboardKasir({ onLogout, onNavigateRiwayat }) {
     fetchProducts();
   }, []);
 
+  // Sinkronkan harga item di keranjang jika taxRate baru dimuat dari server
+  useEffect(() => {
+    setCartItems((prevItems) =>
+      prevItems.map((item) => ({
+        ...item,
+        price: Math.round(Number(item.nettPrice || 0) * (1 + taxRate))
+      }))
+    );
+  }, [taxRate]);
+
   // Timer QRIS 5 Menit
   useEffect(() => {
     let interval = null;
@@ -137,7 +152,7 @@ export default function DashboardKasir({ onLogout, onNavigateRiwayat }) {
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
-  // Kalkulasi Harga Kasir (Nett + Tax)
+  // Kalkulasi Harga Kasir (Nett + Tax Dinamis)
   const getCashierPrice = (nettPrice) => Math.round(Number(nettPrice || 0) * (1 + taxRate));
 
   const handleAddToCart = (prod) => {
@@ -207,12 +222,10 @@ export default function DashboardKasir({ onLogout, onNavigateRiwayat }) {
   // Nilai Kembalian (Minus jika Uang Kurang)
   const rawChangeAmount = cashGiven - grandTotal;
 
-  const handleOpenPaymentModal = () => {
+  const handleOpenPaymentModal = async () => {
     if (cartItems.length === 0) return;
+    await fetchSettings(); // Pastikan pengaturan terbaru terbaca saat modal bayar dibuka
     setCashGiven(grandTotal);
-    if (activePaymentMethods.length > 0) {
-      setPaymentMethod(activePaymentMethods[0]);
-    }
     setQrisTimer(300);
     setQrisPaidStatus(false);
     setErrorMessage('');
@@ -228,6 +241,12 @@ export default function DashboardKasir({ onLogout, onNavigateRiwayat }) {
   };
 
   const handleProcessPayment = async () => {
+    // Validasi Metode Pembayaran Aktif
+    if (!activePaymentMethods.includes(paymentMethod)) {
+      triggerModalShake(`Metode pembayaran ${paymentMethod} sedang dinonaktifkan!`);
+      return;
+    }
+
     // Validasi Uang Kurang (Khusus Tunai)
     if (paymentMethod === 'Tunai' && cashGiven < grandTotal) {
       triggerModalShake('Uang yang diterima kurang!');
@@ -470,7 +489,7 @@ export default function DashboardKasir({ onLogout, onNavigateRiwayat }) {
                             <div className="font-extrabold text-blue-600 text-xl tracking-tight">
                               Rp {cashierPrice.toLocaleString('id-ID')}
                             </div>
-                            <div className="text-[10px] text-slate-400 font-medium">Harga Kasir</div>
+                            <div className="text-[10px] text-slate-400 font-medium">Harga Kasir (+{taxPercentage}%)</div>
                           </div>
 
                           <button
@@ -503,7 +522,6 @@ export default function DashboardKasir({ onLogout, onNavigateRiwayat }) {
                     className="px-2 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-bold"
                     type="button"
                   >
-                    &lt;
                   </button>
 
                   <div className="flex items-center gap-1">
@@ -530,7 +548,6 @@ export default function DashboardKasir({ onLogout, onNavigateRiwayat }) {
                     className="px-2 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-bold"
                     type="button"
                   >
-                    &gt;
                   </button>
                 </div>
               </div>
@@ -711,10 +728,10 @@ export default function DashboardKasir({ onLogout, onNavigateRiwayat }) {
                 </div>
               </div>
 
-              {/* OPSI METODE PEMBAYARAN: TUNAI & QRIS */}
+              {/* OPSI METODE PEMBAYARAN DINAMIS (TUNAI & QRIS) */}
               <div className="flex flex-col">
                 <span className="text-xs text-on-surface-variant uppercase tracking-wider mb-1.5 font-semibold">Metode Pembayaran</span>
-                <div className="grid grid-cols-2 gap-3">
+                <div className={`grid gap-3 ${activePaymentMethods.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
                   {activePaymentMethods.map((method) => (
                     <div
                       key={method}
